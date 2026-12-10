@@ -14,6 +14,11 @@ for dll in avcodec-61.dll avformat-61.dll avutil-59.dll swresample-5.dll swscale
 done
 sdl="$deps/SDL2-2.32.10"
 cp "$sdl/x86_64-w64-mingw32/bin/SDL2.dll" "$package/"
+# The Windows PE import check confirmed avutil needs the UCRT winpthreads DLL.
+cp /ucrt64/bin/libwinpthread-1.dll "$package/"
+cp /ucrt64/share/licenses/libwinpthread/COPYING "$package/licenses/Winpthreads-COPYING.txt"
+cp /ucrt64/share/licenses/crt/COPYING.MinGW-w64-runtime.txt "$package/licenses/MinGW-runtime.txt"
+pacman -Q mingw-w64-ucrt-x86_64-libwinpthread mingw-w64-ucrt-x86_64-crt > "$package/licenses/MinGW-package-versions.txt"
 cp "$deps/ffmpeg-7.1.6/COPYING.LGPLv2.1" "$package/licenses/FFmpeg-LGPL-2.1.txt"
 cp "$sdl/LICENSE.txt" "$package/licenses/SDL2-License.txt"
 cp "$repo/COPYING" "$package/licenses/Project-GPL-2.0.txt"
