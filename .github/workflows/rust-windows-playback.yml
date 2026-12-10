@@ -21,7 +21,7 @@ jobs:
           msystem: UCRT64
           update: false
           install: >-
-            curl make tar xz
+            curl git make tar xz
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-clang
       - name: Build pinned decoding libraries
@@ -49,3 +49,20 @@ jobs:
           cargo run --locked --features desktop --release -- --smoke tests/fixtures/sample.mp4
           cargo run --locked --features desktop --release -- --smoke tests/fixtures/sample.mkv
           cargo run --locked --features desktop --release -- --smoke tests/fixtures/silent.mp4
+      - name: Stage and verify portable Windows test build
+        if: github.ref == 'refs/heads/rust/windows-playback'
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          temp="$(cygpath -u "$RUNNER_TEMP")"
+          export PATH="$(cygpath -u "$USERPROFILE")/.cargo/bin:$PATH"
+          export RUSTUP_TOOLCHAIN=1.100.1-x86_64-pc-windows-gnu
+          bash rust-player/scripts/package-windows-test.sh "$temp/rust-player-deps" "$temp/VLC-Rust-Windows-x64"
+      - name: Save verified portable Windows ZIP
+        if: github.ref == 'refs/heads/rust/windows-playback'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: VLC-Rust-Windows-x64-test
+          path: ${{ runner.temp }}/VLC-Rust-Windows-x64
+          if-no-files-found: error
+          retention-days: 7

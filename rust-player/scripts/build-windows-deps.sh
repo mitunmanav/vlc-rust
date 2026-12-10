@@ -13,7 +13,7 @@ tar -xf sdl2.tar.gz
 cd ffmpeg-7.1.6
 ./configure --prefix="$root/ffmpeg" --target-os=mingw32 --arch=x86_64 --cc=gcc \
   --disable-programs --disable-doc --disable-static --enable-shared \
-  --disable-network --disable-x86asm --disable-autodetect --disable-everything \
+  --disable-network --disable-x86asm --disable-autodetect --disable-pthreads --disable-everything --extra-ldflags=-static-libgcc \
   --enable-avcodec --enable-avformat --enable-avutil --enable-swscale --enable-swresample \
   --enable-decoder=h264,aac --enable-parser=h264,aac --enable-demuxer=mov,matroska \
   --enable-protocol=file

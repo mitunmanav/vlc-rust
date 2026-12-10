@@ -187,6 +187,16 @@ pub fn run() -> Result<(), String> {
                     repeat: false,
                     ..
                 } => match key {
+                    Keycode::F1 => {
+                        if let Err(error) = sdl2::messagebox::show_simple_message_box(
+                            sdl2::messagebox::MessageBoxFlag::INFORMATION,
+                            "About VLC Rust",
+                            "This software uses libraries from the FFmpeg project under LGPL version 2.1 or later. See licenses and sources in the portable ZIP.",
+                            canvas.window(),
+                        ) {
+                            message = error.to_string();
+                        }
+                    }
                     Keycode::F | Keycode::F11 => {
                         let target = if fullscreen {
                             FullscreenType::Off
