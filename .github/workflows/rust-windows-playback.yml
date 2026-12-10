@@ -1,0 +1,51 @@
+name: Rust Windows playback
+on:
+  push:
+    branches: [rust/windows-playback]
+    paths: ['rust-player/**', '.github/workflows/rust-windows-playback.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - name: Keep shell scripts LF
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            curl make tar xz
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-clang
+      - name: Build pinned decoding libraries
+        shell: msys2 {0}
+        run: bash rust-player/scripts/build-windows-deps.sh "$(cygpath -u "$RUNNER_TEMP")/rust-player-deps"
+      - name: Test and build Windows executable
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          deps="$(cygpath -u "$RUNNER_TEMP")/rust-player-deps"
+          export PATH="$(cygpath -u "$USERPROFILE")/.cargo/bin:$deps/ffmpeg/bin:$deps/SDL2-2.32.10/x86_64-w64-mingw32/bin:$PATH"
+          export FFMPEG_DIR="$(cygpath -m "$deps/ffmpeg")"
+          export LIBCLANG_PATH="$(cygpath -m /ucrt64/bin)"
+          export RUSTFLAGS="-Lnative=$(cygpath -m "$deps/SDL2-2.32.10/x86_64-w64-mingw32/lib")"
+          export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER="$(cygpath -m /ucrt64/bin/gcc.exe)"
+          export CC="$(cygpath -m /ucrt64/bin/gcc.exe)"
+          rustup toolchain install 1.100.1-x86_64-pc-windows-gnu --profile minimal --component rustfmt,clippy
+          export RUSTUP_TOOLCHAIN=1.100.1-x86_64-pc-windows-gnu
+          cd rust-player
+          cargo fmt --check
+          cargo clippy --locked --all-targets --features desktop -- -D warnings
+          cargo test --locked --features desktop
+          cargo build --locked --features desktop --release
+          export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
+          cargo run --locked --features desktop --release -- --smoke tests/fixtures/sample.mp4
+          cargo run --locked --features desktop --release -- --smoke tests/fixtures/sample.mkv
+          cargo run --locked --features desktop --release -- --smoke tests/fixtures/silent.mp4

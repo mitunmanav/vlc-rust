@@ -48,6 +48,10 @@ pub struct PlayerState {
 }
 
 impl PlayerState {
+    pub fn active_epoch(&self) -> Option<Epoch> {
+        (self.phase != Phase::Empty).then_some(self.epoch)
+    }
+
     pub fn accepts(&self, epoch: Epoch) -> bool {
         self.phase != Phase::Empty && self.epoch == epoch
     }
