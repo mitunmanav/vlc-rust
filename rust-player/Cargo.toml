@@ -17,3 +17,6 @@ fontdue = { version = "=0.9.3", optional = true }
 name = "vlc-rust-player"
 path = "src/main.rs"
 required-features = ["desktop"]
+
+# Keep this player independent of the upstream VLC workspace.
+[workspace]
